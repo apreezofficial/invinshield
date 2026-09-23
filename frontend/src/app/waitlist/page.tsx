@@ -1,11 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Shield, Sparkles, ArrowRight, CheckCircle2, Zap, Code2, Lock, Terminal } from 'lucide-react';
-import LiveProtectionPill from '@/components/LiveProtectionPill';
-import ProblemComparison from '@/components/ProblemComparison';
-import InteractiveBotSim from '@/components/InteractiveBotSim';
-import WaitlistForm from '@/components/WaitlistForm';
+import { Shield, Sparkles, ArrowRight, CheckCircle2, Zap, Code2, Lock, Terminal, Cpu, ChevronRight } from 'lucide-react';
+import CursorTelemetryCanvas from '@/components/CursorTelemetryCanvas';
+import CaptchaDuel from '@/components/CaptchaDuel';
+import LiveThreatConsole from '@/components/LiveThreatConsole';
+import HolographicWaitlistCard from '@/components/HolographicWaitlistCard';
 
 export default function WaitlistPage() {
   const scrollToForm = () => {
@@ -16,110 +16,112 @@ export default function WaitlistPage() {
   };
 
   return (
-    <div className="relative overflow-hidden">
-      {/* Background glow flares */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-emerald-500/10 via-cyan-500/5 to-transparent blur-3xl pointer-events-none -z-10"></div>
+    <div className="relative overflow-hidden cyber-grid min-h-screen">
+      {/* Top ambient spotlight glow */}
+      <div className="spotlight-top"></div>
 
       {/* Hero Section */}
-      <section className="pt-12 sm:pt-20 pb-12 sm:pb-16 text-center px-4 sm:px-6 max-w-5xl mx-auto">
+      <section className="relative z-10 pt-16 sm:pt-24 pb-16 px-4 sm:px-6 max-w-5xl mx-auto text-center">
         {/* Eyebrow badge */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-mono mb-6 shadow-sm">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>InvinShield Early Access • Zero Challenge Architecture</span>
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full laser-pill text-emerald-400 text-xs font-mono mb-8 backdrop-blur-md">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Zero-Challenge Architecture • PHP Core Engine</span>
         </div>
 
         {/* Hero Title */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.08]">
-          Kill the CAPTCHA. <br />
+        <h1 className="text-4xl sm:text-7xl lg:text-8xl font-black text-white tracking-tighter leading-[1.04]">
+          Stop punishing <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
-            Keep the Humans.
+            real humans.
           </span>
         </h1>
 
         {/* Hero Subtitle */}
         <p className="mt-6 text-base sm:text-xl text-slate-300 max-w-2xl mx-auto font-normal leading-relaxed">
           The invisible bot blocker that eliminates physical challenges entirely. 
-          No traffic lights, no puzzles, no 14% checkout drop-offs.
+          0 clicks. 0 puzzles. 0ms friction. Silently intercepts AI scrapers and botnets.
         </p>
 
-        {/* Interactive Live Protection Pill - Doing Cool */}
-        <LiveProtectionPill />
+        {/* Interactive Biometric Cursor Canvas (Doing Cool) */}
+        <div className="max-w-4xl mx-auto">
+          <CursorTelemetryCanvas />
+        </div>
 
         {/* Hero CTA buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
           <button
             onClick={scrollToForm}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-slate-950 font-bold text-sm tracking-wide shadow-xl shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-2xl shadow-emerald-500/25 active:scale-95 transition-all cursor-pointer"
           >
-            <span>Get Early Access</span>
+            <span>Get Founding VIP Pass</span>
             <ArrowRight className="w-4 h-4" />
           </button>
 
           <a
-            href="#problem-breakdown"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-sm transition-all"
+            href="#captcha-duel"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-slate-300 font-semibold text-xs uppercase tracking-wider transition-all"
           >
-            <span>Why CAPTCHAs Are Dead</span>
+            <span>Try The Captcha Duel</span>
+            <ChevronRight className="w-4 h-4" />
           </a>
         </div>
 
-        {/* Stat metrics counter strip */}
-        <div className="mt-14 pt-8 border-t border-slate-800/80 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        {/* Key Metrics Counter Strip */}
+        <div className="mt-16 pt-8 border-t border-white/[0.06] grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           <div>
-            <div className="text-3xl font-extrabold font-mono text-emerald-400">0 ms</div>
-            <div className="text-xs text-slate-400 mt-1">Human Friction Time</div>
+            <div className="text-3xl sm:text-4xl font-black font-mono text-emerald-400">0 ms</div>
+            <div className="text-xs text-slate-400 mt-1 font-mono uppercase">User Friction</div>
           </div>
           <div>
-            <div className="text-3xl font-extrabold font-mono text-white">0</div>
-            <div className="text-xs text-slate-400 mt-1">Puzzles or Fire Hydrants</div>
+            <div className="text-3xl sm:text-4xl font-black font-mono text-white">0</div>
+            <div className="text-xs text-slate-400 mt-1 font-mono uppercase">Crosswalk Puzzles</div>
           </div>
           <div>
-            <div className="text-3xl font-extrabold font-mono text-cyan-400">+14.8%</div>
-            <div className="text-xs text-slate-400 mt-1">Checkout Conversions Saved</div>
+            <div className="text-3xl sm:text-4xl font-black font-mono text-cyan-400">+14.8%</div>
+            <div className="text-xs text-slate-400 mt-1 font-mono uppercase">Checkout Recovery</div>
           </div>
           <div>
-            <div className="text-3xl font-extrabold font-mono text-purple-400">&lt; 2 ms</div>
-            <div className="text-xs text-slate-400 mt-1">PHP Core Engine Latency</div>
+            <div className="text-3xl sm:text-4xl font-black font-mono text-purple-400">&lt; 1.4 ms</div>
+            <div className="text-xs text-slate-400 mt-1 font-mono uppercase">PHP Core Latency</div>
           </div>
         </div>
       </section>
 
-      {/* Problem Comparison Section */}
-      <div id="problem-breakdown">
-        <ProblemComparison />
+      {/* Interactive Captcha Duel: Legacy Nightmare vs InvinShield Ghost Pass */}
+      <div id="captcha-duel">
+        <CaptchaDuel />
       </div>
 
-      {/* Interactive Bot vs Human Simulator Sandbox ("Doing Cool") */}
-      <InteractiveBotSim />
+      {/* Real-time Threat Traffic Stream Console */}
+      <LiveThreatConsole />
 
-      {/* Developer Experience Code Preview: "Simple asf" */}
-      <section className="py-16 sm:py-20 border-t border-slate-800/60">
+      {/* Developer Experience: Simple ASF */}
+      <section className="py-20 border-t border-white/[0.06] relative">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-xl mx-auto mb-10">
+          <div className="text-center max-w-xl mx-auto mb-12">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-mono uppercase tracking-wider mb-3">
               <Code2 className="w-3.5 h-3.5" /> Simple ASF Integration
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
               One Line on Frontend. One Call in PHP.
             </h2>
             <p className="mt-2 text-slate-400 text-sm">
-              Replace messy widget configurations with seamless passive protection in under 2 minutes.
+              No bloated libraries. Seamless drop-in security built for developers.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Frontend code */}
-            <div className="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden shadow-xl">
-              <div className="flex items-center justify-between px-4 py-3 bg-slate-900/80 border-b border-slate-800 text-xs font-mono text-slate-400">
+            {/* Frontend */}
+            <div className="rounded-3xl glass-card border border-white/10 overflow-hidden shadow-2xl">
+              <div className="flex items-center justify-between px-5 py-3.5 bg-slate-950/80 border-b border-white/10 text-xs font-mono text-slate-400">
                 <span className="flex items-center gap-2">
                   <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-                  Frontend (Next.js / React / HTML)
+                  Frontend (Next.js / React)
                 </span>
-                <span className="text-[10px] text-emerald-400">Zero Widget DOM</span>
+                <span className="text-[10px] text-emerald-400">Zero Challenge DOM</span>
               </div>
-              <pre className="p-4 text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed">
-{`// 1. Install & import InvinShield client
-import { InvinShield } from '@invinshield/react';
+              <pre className="p-5 text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed">
+{`import { InvinShield } from '@invinshield/react';
 
 export default function CheckoutForm() {
   return (
@@ -135,27 +137,27 @@ export default function CheckoutForm() {
               </pre>
             </div>
 
-            {/* Backend PHP code */}
-            <div className="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden shadow-xl">
-              <div className="flex items-center justify-between px-4 py-3 bg-slate-900/80 border-b border-slate-800 text-xs font-mono text-slate-400">
+            {/* Backend PHP */}
+            <div className="rounded-3xl glass-card border border-white/10 overflow-hidden shadow-2xl">
+              <div className="flex items-center justify-between px-5 py-3.5 bg-slate-950/80 border-b border-white/10 text-xs font-mono text-slate-400">
                 <span className="flex items-center gap-2">
-                  <Zap className="w-3.5 h-3.5 text-purple-400" />
+                  <Cpu className="w-3.5 h-3.5 text-purple-400" />
                   Backend Core (PHP)
                 </span>
-                <span className="text-[10px] text-purple-400">Sub-2ms check</span>
+                <span className="text-[10px] text-purple-400">&lt; 1.4ms check</span>
               </div>
-              <pre className="p-4 text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed">
+              <pre className="p-5 text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed">
 {`<?php
 use InvinShield\\Shield;
 
-// 2. Verify token in your PHP backend
+// Verify invisible token in your PHP backend
 $result = Shield::verify($_POST['invinshield_token']);
 
 if ($result['success']) {
-    // Legitimate human customer (0ms wasted)
+    // Verified legitimate customer (0ms wasted)
     processOrder();
 } else {
-    // Automated bot blocked silently!
+    // Automated bot intercepted silently!
     http_response_code(403);
     echo json_encode(['error' => 'Bot activity rejected']);
 }`}
@@ -165,8 +167,8 @@ if ($result['success']) {
         </div>
       </section>
 
-      {/* Waitlist Form Section */}
-      <WaitlistForm />
+      {/* Holographic VIP Waitlist Pass Section */}
+      <HolographicWaitlistCard />
     </div>
   );
 }

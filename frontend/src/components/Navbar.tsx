@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Shield, Sparkles, Zap, Github } from 'lucide-react';
+import { Shield, Sparkles } from 'lucide-react';
 
 export default function Navbar() {
   const scrollToWaitlist = () => {
@@ -12,40 +12,33 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-[#06090e]/80 backdrop-blur-xl">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+    <header className="sticky top-4 z-50 w-full px-4 sm:px-6 pointer-events-none">
+      <div className="max-w-4xl mx-auto h-14 rounded-2xl glass-card border border-white/10 px-4 sm:px-6 flex items-center justify-between pointer-events-auto shadow-2xl backdrop-blur-xl">
         {/* Logo */}
-        <div className="flex items-center gap-3">
-          <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/10 border border-emerald-500/30 glow-shield">
-            <Shield className="w-5 h-5 text-emerald-400" />
-            <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500/25 to-cyan-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shadow-sm">
+            <Shield className="w-4 h-4" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-lg tracking-tight text-white">InvinShield</span>
-              <span className="text-[10px] uppercase font-mono tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Invisible Bot Blocker
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400 hidden sm:block">PHP Core Engine • Next.js Client</p>
+          <div className="flex items-center gap-2">
+            <span className="font-extrabold text-base tracking-tight text-white">InvinShield</span>
+            <span className="text-[10px] uppercase font-mono tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hidden sm:inline-block">
+              Zero-Challenge
+            </span>
           </div>
         </div>
 
-        {/* Right navigation */}
+        {/* Right side */}
         <div className="flex items-center gap-3">
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/60 border border-slate-800 text-xs text-slate-300 font-mono">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>0ms Human Friction</span>
+          <div className="hidden md:flex items-center gap-2 text-xs font-mono text-slate-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>0ms Friction</span>
           </div>
 
           <button
             onClick={scrollToWaitlist}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all shadow-lg shadow-emerald-500/20 active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 uppercase tracking-wider transition-all shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-3.5 h-3.5" />
             <span>Join Waitlist</span>
           </button>
         </div>
