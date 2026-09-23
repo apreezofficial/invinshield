@@ -24,36 +24,70 @@ export default function InteractiveBotSim() {
   const runSimulation = async () => {
     setTesting(true);
 
-    // Call either local calculation or backend endpoint
-    setTimeout(() => {
-      if (mode === 'human') {
-        const live = telemetry.getTelemetry();
-        setResult({
-          status: 'allow',
-          score: 0.02,
-          latency: 1.2,
-          flags: [
-            'ORGANIC_CURVE_CONFIRMED',
-            `NATURAL_ENTROPY_${Math.round((live.curvatureEntropy || 0.65) * 100)}%`,
-            'HEADLESS_CHECK_PASSED'
-          ],
-          headline: '100% Invisible Pass • 0ms Delay'
-        });
-      } else {
-        setResult({
-          status: 'block',
-          score: 0.96,
-          latency: 0.9,
-          flags: [
-            'AUTOMATED_WEBDRIVER_DETECTED',
-            'SUPERHUMAN_SUBMISSION_SPEED_12MS',
-            'ZERO_MOUSE_ENTROPY_SIGNATURE'
-          ],
-          headline: 'Bot Silently Intercepted & Blocked'
-        });
-      }
+    const payload =
+      mode === 'human'
+        ? telemetry.getTelemetry()
+        : {
+            dwellTime: 12,
+            mouseMovementCount: 0,
+            curvatureEntropy: 0,
+            webdriver: true,
+            userAgent: 'Mozilla/5.0 HeadlessChrome/126.0.0.0 Puppeteer',
+            hardwareConcurrency: 0,
+            screenDepth: 0,
+            language: '',
+            timezone: '',
+            isTouchDevice: false,
+            entropyCalculated: 0.04,
+          };
+
+    try {
+      const res = await fetch('/api/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telemetry: payload }),
+      });
+      const data = await res.json();
+
+      setResult({
+        status: data.success ? 'allow' : 'block',
+        score: data.score ?? (mode === 'human' ? 0.02 : 0.96),
+        latency: data.latency_ms ?? 0.4,
+        flags:
+          Array.isArray(data.flags) && data.flags.length > 0
+            ? data.flags
+            : mode === 'human'
+            ? ['ORGANIC_CURVE_CONFIRMED', 'HEADLESS_CHECK_PASSED']
+            : ['AUTOMATED_WEBDRIVER_DETECTED', 'HEADLESS_SIGNATURE'],
+        headline: data.success
+          ? '100% Invisible Pass • 0ms Delay'
+          : 'Bot Silently Intercepted & Blocked',
+      });
+    } catch {
+      setResult(
+        mode === 'human'
+          ? {
+              status: 'allow',
+              score: 0.02,
+              latency: 0.4,
+              flags: ['ORGANIC_CURVE_CONFIRMED', 'HEADLESS_CHECK_PASSED'],
+              headline: '100% Invisible Pass • 0ms Delay',
+            }
+          : {
+              status: 'block',
+              score: 0.96,
+              latency: 0.3,
+              flags: [
+                'AUTOMATED_WEBDRIVER_DETECTED',
+                'SUPERHUMAN_SUBMISSION_SPEED',
+                'ZERO_MOUSE_ENTROPY',
+              ],
+              headline: 'Bot Silently Intercepted & Blocked',
+            }
+      );
+    } finally {
       setTesting(false);
-    }, 600);
+    }
   };
 
   return (

@@ -3,9 +3,8 @@
 **InvinShield** is an invisible, zero-friction bot blocker designed to replace annoying, conversion-killing puzzle CAPTCHAs (like Cloudflare Turnstile, Google reCAPTCHA v2/v3, and hCaptcha).
 
 - **0ms Friction for Humans**: No fire hydrants, crosswalks, audio tests, or puzzle checkboxes.
-- **AI-Proof Passive Telemetry**: Analyzes client-side biological micro-tremors, trajectory entropy, and hardware integrity.
-- **Ultra-Fast PHP Core Engine**: Sub-2ms cryptographic scoring and validation backend.
-- **Next.js Client Experience**: Modern App Router frontend with real-time interactive telemetry simulations.
+- **Installable npm SDK (`invinshield`)**: Drop-in React component (`invinshield/react`), vanilla client collector (`invinshield/client`), and sub-millisecond Node/Next.js/Express verifier (`invinshield`).
+- **Next.js Client Experience**: Modern App Router frontend with real-time interactive telemetry simulations and live `/api/verify` endpoints.
 
 ---
 
@@ -13,69 +12,45 @@
 
 ```
 invinshield/
-├── frontend/                   # Next.js (TypeScript, Tailwind CSS, Lucide icons)
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── page.tsx        # Main route rendering waitlist
-│   │   │   ├── waitlist/       # /waitlist route
-│   │   │   └── api/waitlist/   # Next.js API proxy to PHP core
-│   │   ├── components/         # LiveProtectionPill, InteractiveBotSim, ProblemComparison, WaitlistForm
-│   │   └── lib/telemetry.ts    # Passive entropy & hardware telemetry collector
-│
-└── backend-core/               # PHP Core Engine & API
-    ├── public/
-    │   └── index.php           # REST API entry point
-    ├── src/
-    │   ├── Shield.php          # Core PHP InvinShield class
-    │   ├── Telemetry/
-    │   │   └── Analyzer.php    # Passive entropy, timing, & headless detection
-    │   └── Storage/
-    │       └── WaitlistRepo.php# SQLite waitlist persistence
-    └── composer.json
+├── package.json                    # Root npm workspaces
+├── packages/
+│   └── invinshield/                # Publishable npm package (`npm install invinshield`)
+│       ├── src/
+│       │   ├── index.ts            # Server API: Shield, verifyRequest, expressMiddleware
+│       │   ├── client.ts           # Browser passive telemetry collector & token encoder
+│       │   ├── react.tsx           # <InvinShield /> component & useInvinShield() hook
+│       │   ├── analyzer.ts         # Sub-millisecond behavioral risk scoring engine
+│       │   ├── shield.ts           # Verification + HMAC-SHA256 session tokens
+│       │   └── token.ts            # Base64url token encoding/decoding
+│       └── tests/                  # Node built-in test suite
+└── frontend/                       # Next.js 14 App Router + API routes powered by `invinshield`
+    └── src/app/api/
+        ├── health/route.ts         # GET  /api/health
+        ├── verify/route.ts         # POST /api/verify
+        └── waitlist/
+            ├── route.ts            # POST /api/waitlist
+            └── stats/route.ts      # GET  /api/waitlist/stats
 ```
 
 ---
 
 ## Quick Start
 
-### 1. Run the PHP Core Backend
-
 ```bash
-cd backend-core
-php -S 127.0.0.1:8080 -t public
+npm install
+npm test        # Build & test the invinshield npm package
+npm run dev     # Run Next.js app + API on http://localhost:3000
 ```
 
-API will be live on `http://127.0.0.1:8080`
-- `GET /` -> Service Health & Engine Info
-- `POST /api/verify` -> Telemetry token validation
-- `POST /api/waitlist` -> Waitlist registration with bot check
-
-### 2. Run the Next.js Frontend
+## Publish the npm Package
 
 ```bash
-cd frontend
-npm run dev
+npm login
+npm run publish:pkg
 ```
 
-Visit:
-- `http://localhost:3000` (Main route - Waitlist)
-- `http://localhost:3000/waitlist`
+Once published, anyone can install it into their own project:
 
----
-
-## PHP Integration Example
-
-```php
-use InvinShield\Shield;
-
-$result = Shield::verify($_POST['invinshield_token']);
-
-if ($result['success']) {
-    // Verified human with 0ms friction
-    handleCustomerCheckout();
-} else {
-    // Automated bot intercepted silently
-    http_response_code(403);
-    echo json_encode(['error' => 'Bot activity rejected']);
-}
+```bash
+npm install invinshield
 ```
