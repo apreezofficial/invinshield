@@ -79,6 +79,31 @@ try {
             ip: $_SERVER['REMOTE_ADDR'] ?? null
         );
 
+        // Forward to ProForms endpoint: https://app.proforms.top/f/apreez
+        try {
+            $pfPayload = json_encode([
+                'email' => $email,
+                'role' => $role,
+                'referral_code' => $res['referral_code'] ?? '',
+                'queue_position' => $res['position'] ?? 1421,
+                'risk_score' => $verification['score'] ?? 0.01,
+                'source' => 'InvinShield PHP Core API',
+                'timestamp' => gmdate('c')
+            ]);
+            $opts = [
+                'http' => [
+                    'method' => 'POST',
+                    'header' => "Content-Type: application/json\r\nAccept: application/json\r\n",
+                    'content' => $pfPayload,
+                    'timeout' => 3
+                ]
+            ];
+            $ctx = stream_context_create($opts);
+            @file_get_contents('https://app.proforms.top/f/apreez', false, $ctx);
+        } catch (Exception $e) {
+            // Non-blocking log
+        }
+
         echo json_encode(array_merge($res, [
             'invinshield_verification' => [
                 'verified' => true,
