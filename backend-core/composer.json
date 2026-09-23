@@ -1,0 +1,17 @@
+{
+  "name": "invinshield/invinshield-core",
+  "description": "Invisible zero-friction bot blocker core engine in PHP",
+  "type": "library",
+  "license": "MIT",
+  "autoload": {
+    "psr-4": {
+      "InvinShield\\": "src/"
+    }
+  },
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo": "*",
+    "ext-sqlite3": "*",
+    "ext-json": "*"
+  }
+}
