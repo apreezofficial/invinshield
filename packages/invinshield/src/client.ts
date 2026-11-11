@@ -6,6 +6,14 @@ import type { TelemetryData } from './types.js';
 export type { TelemetryData } from './types.js';
 export { encodeToken, decodeToken } from './token.js';
 
+export interface AttachFormOptions {
+  siteKey?: string;
+  /** Hidden token input name (default: "invinshield_token"). */
+  fieldName?: string;
+  /** Invisible honeypot input name (default: "_invinshield_hp"). Set false to disable. */
+  honeypotFieldName?: string | false;
+}
+
 export class TelemetryCollector {
   private startTime: number = Date.now();
   private mousePoints: Array<{ x: number; y: number; t: number }> = [];
@@ -87,7 +95,6 @@ export class TelemetryCollector {
     const dwellTime = Date.now() - this.startTime;
     const mouseCount = this.mousePoints.length;
 
-    // Natural trajectory curvature variance (humans don't move in dead straight lines)
     let curvatureVariance = 0;
     if (this.mousePoints.length >= 3) {
       let sum = 0;
@@ -104,7 +111,6 @@ export class TelemetryCollector {
       curvatureVariance = Math.min(1.0, sum / (count || 1));
     }
 
-    // Keystroke inter-key cadence standard deviation
     let keystrokeVariance = 0;
     if (this.keystrokeTimes.length >= 3) {
       const intervals: number[] = [];
@@ -154,6 +160,13 @@ export class TelemetryCollector {
   public getToken(): string {
     return encodeToken(this.getTelemetry(), { siteKey: this.siteKey });
   }
+
+  /**
+   * Convenience headers object for fetch() requests.
+   */
+  public getHeaders(): Record<string, string> {
+    return { 'x-invinshield-token': this.getToken() };
+  }
 }
 
 export function createCollector(options?: { siteKey?: string }): TelemetryCollector {
@@ -163,3 +176,104 @@ export function createCollector(options?: { siteKey?: string }): TelemetryCollec
 }
 
 export const telemetry = new TelemetryCollector();
+
+/**
+ * Attach invisible InvinShield protection to any HTML <form> element or CSS selector.
+ * Injects the hidden token input + invisible honeypot, and refreshes the token right on submit.
+ * Returns a cleanup function.
+ */
+export function attachToForm(
+  formOrSelector: HTMLFormElement | string,
+  options: AttachFormOptions = {}
+): () => void {
+  if (typeof document === 'undefined') return () => {};
+
+  const form =
+    typeof formOrSelector === 'string'
+      ? document.querySelector<HTMLFormElement>(formOrSelector)
+      : formOrSelector;
+
+  if (!form) return () => {};
+
+  telemetry.init({ siteKey: options.siteKey });
+
+  const fieldName = options.fieldName ?? 'invinshield_token';
+  const honeypotFieldName =
+    options.honeypotFieldName === false
+      ? null
+      : (options.honeypotFieldName ?? '_invinshield_hp');
+
+  let tokenInput = form.querySelector<HTMLInputElement>(`input[name="${fieldName}"]`);
+  if (!tokenInput) {
+    tokenInput = document.createElement('input');
+    tokenInput.type = 'hidden';
+    tokenInput.name = fieldName;
+    tokenInput.setAttribute('data-invinshield', 'true');
+    form.appendChild(tokenInput);
+  }
+  tokenInput.value = telemetry.getToken();
+
+  let hpInput: HTMLInputElement | null = null;
+  if (honeypotFieldName) {
+    hpInput = form.querySelector<HTMLInputElement>(`input[name="${honeypotFieldName}"]`);
+    if (!hpInput) {
+      hpInput = document.createElement('input');
+      hpInput.type = 'text';
+      hpInput.name = honeypotFieldName;
+      hpInput.tabIndex = -1;
+      hpInput.autocomplete = 'off';
+      hpInput.setAttribute('aria-hidden', 'true');
+      hpInput.style.cssText =
+        'position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;';
+      form.appendChild(hpInput);
+    }
+  }
+
+  const refresh = () => {
+    if (tokenInput) {
+      tokenInput.value = telemetry.getToken();
+    }
+  };
+
+  form.addEventListener('submit', refresh, { capture: true });
+  form.addEventListener('formdata', refresh);
+
+  return () => {
+    form.removeEventListener('submit', refresh, { capture: true });
+    form.removeEventListener('formdata', refresh);
+  };
+}
+
+/**
+ * Protect all matching <form> elements on the page (default: `form[data-invinshield]`).
+ */
+export function protectForms(
+  selector = 'form[data-invinshield]',
+  options: AttachFormOptions = {}
+): () => void {
+  if (typeof document === 'undefined') return () => {};
+  const forms = Array.from(document.querySelectorAll<HTMLFormElement>(selector));
+  const cleanups = forms.map((form) =>
+    attachToForm(form, {
+      siteKey: options.siteKey ?? form.getAttribute('data-site-key') ?? undefined,
+      fieldName: options.fieldName,
+      honeypotFieldName: options.honeypotFieldName,
+    })
+  );
+  return () => cleanups.forEach((fn) => fn());
+}
+
+/**
+ * Drop-in fetch() wrapper that automatically attaches the `x-invinshield-token` header.
+ */
+export function fetchProtected(
+  input: RequestInfo | URL,
+  init: RequestInit = {}
+): Promise<Response> {
+  telemetry.init();
+  const headers = new Headers(init.headers);
+  if (!headers.has('x-invinshield-token')) {
+    headers.set('x-invinshield-token', telemetry.getToken());
+  }
+  return fetch(input, { ...init, headers });
+}

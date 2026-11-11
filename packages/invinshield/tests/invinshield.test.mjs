@@ -7,8 +7,11 @@ import {
   encodeToken,
   decodeToken,
   verifyRequest,
+  verifyFormData,
   expressMiddleware,
-} from '../dist/esm/index.js';
+  DEFAULT_TOKEN_FIELD,
+  DEFAULT_HONEYPOT_FIELD,
+} from '../../../dist/esm/index.js';
 
 const require = createRequire(import.meta.url);
 
@@ -19,7 +22,8 @@ const HUMAN_TELEMETRY = {
   keystrokeCount: 12,
   keystrokeVariance: 44.5,
   webdriver: false,
-  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+  userAgent:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
   hardwareConcurrency: 8,
   screenDepth: 24,
   language: 'en-US',
@@ -75,6 +79,70 @@ test('encodes and verifies base64url tokens', () => {
   assert.equal(res.success, true);
 });
 
+test('verifyFormData works for Next.js Server Actions / HTML forms & honeypot', () => {
+  const fd = new FormData();
+  fd.set('email', 'human@example.com');
+  fd.set(DEFAULT_TOKEN_FIELD, encodeToken(HUMAN_TELEMETRY));
+  fd.set(DEFAULT_HONEYPOT_FIELD, '');
+
+  const ok = verifyFormData(fd);
+  assert.equal(ok.success, true);
+
+  const botFd = new FormData();
+  botFd.set('email', 'bot@example.com');
+  botFd.set(DEFAULT_TOKEN_FIELD, encodeToken(HUMAN_TELEMETRY));
+  botFd.set(DEFAULT_HONEYPOT_FIELD, 'filled-by-spam-bot');
+
+  const blocked = verifyFormData(botFd);
+  assert.equal(blocked.success, false);
+  assert.ok(blocked.flags.includes('HONEYPOT_TRIGGERED'));
+});
+
+test('verifyRequest works with URL-encoded HTML forms, JSON, and headers', async () => {
+  const token = encodeToken(HUMAN_TELEMETRY);
+
+  // 1. Standard HTML form POST (application/x-www-form-urlencoded)
+  const params = new URLSearchParams();
+  params.set('email', 'user@example.com');
+  params.set(DEFAULT_TOKEN_FIELD, token);
+  const formReq = new Request('https://example.com/contact', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: params.toString(),
+  });
+  const formRes = await verifyRequest(formReq);
+  assert.equal(formRes.success, true);
+
+  // 2. HTML form with honeypot filled
+  params.set(DEFAULT_HONEYPOT_FIELD, 'bot-value');
+  const hpReq = new Request('https://example.com/contact', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: params.toString(),
+  });
+  const hpRes = await verifyRequest(hpReq);
+  assert.equal(hpRes.success, false);
+  assert.ok(hpRes.flags.includes('HONEYPOT_TRIGGERED'));
+
+  // 3. JSON body
+  const jsonReq = new Request('https://example.com/api/submit', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ invinshield_token: token }),
+  });
+  assert.equal((await verifyRequest(jsonReq)).success, true);
+
+  // 4. Bot header
+  const botReq = new Request('https://example.com/api/submit', {
+    method: 'POST',
+    headers: {
+      'user-agent': 'curl/8.4.0',
+      'x-invinshield-token': encodeToken(BOT_TELEMETRY),
+    },
+  });
+  assert.equal((await verifyRequest(botReq)).success, false);
+});
+
 test('issues and verifies HMAC-SHA256 session tokens', () => {
   const shield = createShield({ secretKey: 'test_super_secret_key' });
   const token = shield.issueSessionToken('203.0.113.10', 60);
@@ -91,29 +159,7 @@ test('issues and verifies HMAC-SHA256 session tokens', () => {
   assert.equal(tampered.reason, 'INVALID_SIGNATURE');
 });
 
-test('verifyRequest works with Fetch Request JSON & header', async () => {
-  const token = encodeToken(HUMAN_TELEMETRY);
-  const req = new Request('https://example.com/api/submit', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ invinshield_token: token }),
-  });
-
-  const res = await verifyRequest(req);
-  assert.equal(res.success, true);
-
-  const botReq = new Request('https://example.com/api/submit', {
-    method: 'POST',
-    headers: {
-      'user-agent': 'curl/8.4.0',
-      'x-invinshield-token': encodeToken(BOT_TELEMETRY),
-    },
-  });
-  const botRes = await verifyRequest(botReq);
-  assert.equal(botRes.success, false);
-});
-
-test('expressMiddleware allows humans and rejects bots with 403', () => {
+test('expressMiddleware allows humans and rejects bots or honeypot with 403', () => {
   const mw = expressMiddleware();
 
   let calledNext = false;
@@ -129,7 +175,13 @@ test('expressMiddleware allows humans and rejects bots with 403', () => {
   let statusCode = 0;
   let bodyOut = null;
   mw(
-    { body: { invinshield_token: encodeToken(BOT_TELEMETRY) }, headers: {} },
+    {
+      body: {
+        invinshield_token: encodeToken(HUMAN_TELEMETRY),
+        [DEFAULT_HONEYPOT_FIELD]: 'spam',
+      },
+      headers: {},
+    },
     {
       status: (code) => {
         statusCode = code;
@@ -141,7 +193,7 @@ test('expressMiddleware allows humans and rejects bots with 403', () => {
       },
     },
     () => {
-      assert.fail('next() should not be called for bots');
+      assert.fail('next() should not be called when honeypot is filled');
     }
   );
   assert.equal(statusCode, 403);
@@ -149,7 +201,7 @@ test('expressMiddleware allows humans and rejects bots with 403', () => {
 });
 
 test('CommonJS build loads cleanly via require()', () => {
-  const cjs = require('../dist/cjs/index.js');
+  const cjs = require('../../../dist/cjs/index.js');
   const res = cjs.Shield.verify(HUMAN_TELEMETRY);
   assert.equal(res.success, true);
 });

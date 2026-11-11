@@ -4,6 +4,6 @@
     "module": "CommonJS",
     "moduleResolution": "Node",
     "declaration": false,
-    "outDir": "dist/cjs"
+    "outDir": "../../dist/cjs"
   }
 }

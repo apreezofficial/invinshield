@@ -10,6 +10,8 @@ import type {
 } from './types.js';
 
 const DEFAULT_SECRET = 'invin_sk_dev_change_me_in_production';
+export const DEFAULT_TOKEN_FIELD = 'invinshield_token';
+export const DEFAULT_HONEYPOT_FIELD = '_invinshield_hp';
 
 export class ShieldInstance {
   private secretKey: string;
@@ -38,7 +40,7 @@ export class ShieldInstance {
    */
   public verify(
     tokenOrPayload: string | Partial<TelemetryData> | null | undefined,
-    options: VerifyOptions = {}
+    options: VerifyOptions & { honeypot?: string } = {}
   ): VerifyResult {
     let payload: Partial<TelemetryData> = {};
     let tokenIssuedAt: number | undefined;
@@ -46,14 +48,17 @@ export class ShieldInstance {
     if (typeof tokenOrPayload === 'string') {
       const decoded = decodeToken(tokenOrPayload);
       if (decoded) {
-        payload = decoded.payload;
+        payload = { ...decoded.payload };
         tokenIssuedAt = decoded.iat;
       } else {
-        // Unparseable token string: treat as suspicious empty payload
         payload = {};
       }
     } else if (tokenOrPayload && typeof tokenOrPayload === 'object') {
-      payload = tokenOrPayload;
+      payload = { ...tokenOrPayload };
+    }
+
+    if (options.honeypot && !payload.honeypot) {
+      payload.honeypot = options.honeypot;
     }
 
     return analyzeTelemetry(payload, {
@@ -61,6 +66,28 @@ export class ShieldInstance {
       threshold: options.threshold ?? this.threshold,
       maxTokenAgeMs: options.maxTokenAgeMs ?? this.maxTokenAgeMs,
       tokenIssuedAt,
+    });
+  }
+
+  /**
+   * Verify a Web FormData object directly (ideal for Next.js Server Actions, Remix, SvelteKit).
+   */
+  public verifyFormData(
+    formData: FormData,
+    options: VerifyOptions & {
+      fieldName?: string;
+      honeypotFieldName?: string;
+    } = {}
+  ): VerifyResult {
+    const fieldName = options.fieldName ?? DEFAULT_TOKEN_FIELD;
+    const honeypotFieldName = options.honeypotFieldName ?? DEFAULT_HONEYPOT_FIELD;
+
+    const rawToken = formData.get(fieldName);
+    const rawHoneypot = formData.get(honeypotFieldName);
+
+    return this.verify(typeof rawToken === 'string' ? rawToken : undefined, {
+      ...options,
+      honeypot: typeof rawHoneypot === 'string' ? rawHoneypot : undefined,
     });
   }
 
@@ -134,8 +161,12 @@ export const Shield = {
   configure: (config: string | ShieldConfig) => defaultShield.configure(config),
   verify: (
     tokenOrPayload: string | Partial<TelemetryData> | null | undefined,
-    options?: VerifyOptions
+    options?: VerifyOptions & { honeypot?: string }
   ) => defaultShield.verify(tokenOrPayload, options),
+  verifyFormData: (
+    formData: FormData,
+    options?: VerifyOptions & { fieldName?: string; honeypotFieldName?: string }
+  ) => defaultShield.verifyFormData(formData, options),
   issueSessionToken: (clientIp: string, ttlSeconds?: number) =>
     defaultShield.issueSessionToken(clientIp, ttlSeconds),
   verifySessionToken: (token: string, clientIp?: string) =>
@@ -147,66 +178,95 @@ export function createShield(config: ShieldConfig = {}): ShieldInstance {
 }
 
 /**
- * Verify a standard Fetch API Request (works in Next.js App Router, Remix, SvelteKit, Cloudflare Workers, etc.).
- * Looks for `invinshield_token` or `telemetry` in JSON/FormData body or `x-invinshield-token` header.
+ * Verify a Web FormData object directly (Next.js Server Actions, Remix, SvelteKit, etc.).
+ */
+export function verifyFormData(
+  formData: FormData,
+  options: VerifyOptions & {
+    shield?: ShieldInstance;
+    fieldName?: string;
+    honeypotFieldName?: string;
+  } = {}
+): VerifyResult {
+  const instance = options.shield ?? defaultShield;
+  return instance.verifyFormData(formData, options);
+}
+
+/**
+ * Verify a standard Fetch API Request (Next.js App Router, Remix, SvelteKit, Cloudflare Workers, etc.).
+ * Supports JSON, URL-encoded forms, multipart FormData, and `x-invinshield-token` headers.
  */
 export async function verifyRequest(
   request: Request,
-  options: VerifyOptions & { shield?: ShieldInstance } = {}
+  options: VerifyOptions & {
+    shield?: ShieldInstance;
+    fieldName?: string;
+    honeypotFieldName?: string;
+  } = {}
 ): Promise<VerifyResult> {
   const instance = options.shield ?? defaultShield;
+  const fieldName = options.fieldName ?? DEFAULT_TOKEN_FIELD;
+  const honeypotFieldName = options.honeypotFieldName ?? DEFAULT_HONEYPOT_FIELD;
   const headerToken = request.headers.get('x-invinshield-token');
 
-  if (headerToken) {
-    return instance.verify(headerToken, {
-      ...options,
-      headers: request.headers,
-    });
-  }
-
-  let tokenOrPayload: string | Partial<TelemetryData> | undefined;
+  let tokenOrPayload: string | Partial<TelemetryData> | undefined = headerToken ?? undefined;
+  let honeypot: string | undefined;
   const contentType = request.headers.get('content-type') || '';
 
   try {
     const cloned = request.clone();
     if (contentType.includes('application/json')) {
       const body = (await cloned.json()) as Record<string, unknown>;
-      tokenOrPayload = (body.invinshield_token ?? body.telemetry ?? body) as
-        | string
-        | Partial<TelemetryData>;
+      if (!tokenOrPayload) {
+        tokenOrPayload = (body[fieldName] ?? body.telemetry ?? body) as
+          | string
+          | Partial<TelemetryData>;
+      }
+      if (typeof body[honeypotFieldName] === 'string') {
+        honeypot = body[honeypotFieldName] as string;
+      }
     } else if (
       contentType.includes('application/x-www-form-urlencoded') ||
       contentType.includes('multipart/form-data')
     ) {
       const form = await cloned.formData();
-      const field = form.get('invinshield_token');
-      if (typeof field === 'string') {
-        tokenOrPayload = field;
+      if (!tokenOrPayload) {
+        const field = form.get(fieldName);
+        if (typeof field === 'string') tokenOrPayload = field;
       }
+      const hp = form.get(honeypotFieldName);
+      if (typeof hp === 'string') honeypot = hp;
     }
   } catch {
-    // Fall through with empty payload
+    // Fall through with headerToken or empty payload
   }
 
   return instance.verify(tokenOrPayload, {
     ...options,
     headers: request.headers,
+    honeypot,
   });
 }
 
 /**
- * Drop-in Express / Connect middleware to protect any route.
+ * Drop-in Express / Connect middleware to protect JSON and HTML form routes.
  */
 export function expressMiddleware(
   options: VerifyOptions & {
     shield?: ShieldInstance;
     fieldName?: string;
+    honeypotFieldName?: string;
     headerName?: string;
-    onBlock?: (req: unknown, res: { status: (code: number) => { json: (body: unknown) => void } }, result: VerifyResult) => void;
+    onBlock?: (
+      req: unknown,
+      res: { status: (code: number) => { json: (body: unknown) => void } },
+      result: VerifyResult
+    ) => void;
   } = {}
 ) {
   const instance = options.shield ?? defaultShield;
-  const fieldName = options.fieldName ?? 'invinshield_token';
+  const fieldName = options.fieldName ?? DEFAULT_TOKEN_FIELD;
+  const honeypotFieldName = options.honeypotFieldName ?? DEFAULT_HONEYPOT_FIELD;
   const headerName = (options.headerName ?? 'x-invinshield-token').toLowerCase();
 
   return (
@@ -223,10 +283,15 @@ export function expressMiddleware(
     const tokenOrPayload = (tokenFromHeader ??
       req.body?.[fieldName] ??
       req.body?.telemetry) as string | Partial<TelemetryData> | undefined;
+    const honeypot =
+      typeof req.body?.[honeypotFieldName] === 'string'
+        ? (req.body[honeypotFieldName] as string)
+        : undefined;
 
     const result = instance.verify(tokenOrPayload, {
       ...options,
       headers: req.headers,
+      honeypot,
     });
 
     req.invinshield = result;

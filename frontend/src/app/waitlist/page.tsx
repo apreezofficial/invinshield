@@ -25,7 +25,7 @@ export default function WaitlistPage() {
         {/* Eyebrow badge */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full laser-pill text-emerald-400 text-xs font-mono mb-8 backdrop-blur-md">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Zero-Challenge Architecture • npm install invinshield</span>
+          <span>Zero-Challenge Architecture • npm i github:apreezofficial/invinshield</span>
         </div>
 
         {/* Hero Title */}
@@ -106,7 +106,7 @@ export default function WaitlistPage() {
               One Line on Frontend. One Call on Your Server.
             </h2>
             <p className="mt-2 text-slate-400 text-sm">
-              Zero dependencies. Install via <code className="text-emerald-400">npm install invinshield</code> and drop into any React, Next.js, or Express app.
+              Zero dependencies. Install via <code className="text-emerald-400">npm install github:apreezofficial/invinshield</code> and drop into any HTML, React, Next.js, or Express form.
             </p>
           </div>
 

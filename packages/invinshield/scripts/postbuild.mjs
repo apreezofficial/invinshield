@@ -1,7 +1,7 @@
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const distDir = new URL('../dist', import.meta.url).pathname;
+const distDir = new URL('../../../dist', import.meta.url).pathname;
 
 // Mark dist/cjs as CommonJS so Node loads .js files there as CJS even though root package.json has "type": "module".
 writeFileSync(join(distDir, 'cjs', 'package.json'), JSON.stringify({ type: 'commonjs' }, null, 2) + '\n');

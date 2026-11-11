@@ -1,56 +1,210 @@
 # InvinShield 🛡️
 
-**InvinShield** is an invisible, zero-friction bot blocker designed to replace annoying, conversion-killing puzzle CAPTCHAs (like Cloudflare Turnstile, Google reCAPTCHA v2/v3, and hCaptcha).
+**InvinShield** is an invisible, zero-friction bot blocker for forms and web apps — designed to replace annoying, conversion-killing puzzle CAPTCHAs (Cloudflare Turnstile, reCAPTCHA, hCaptcha).
 
-- **0ms Friction for Humans**: No fire hydrants, crosswalks, audio tests, or puzzle checkboxes.
-- **Installable npm SDK (`invinshield`)**: Drop-in React component (`invinshield/react`), vanilla client collector (`invinshield/client`), and sub-millisecond Node/Next.js/Express verifier (`invinshield`).
-- **Next.js Client Experience**: Modern App Router frontend with real-time interactive telemetry simulations and live `/api/verify` endpoints.
+- **0ms Friction for Humans**: No fire hydrants, crosswalks, audio tests, or checkboxes.
+- **Zero Runtime Dependencies**: Works in React, Next.js (App Router & Server Actions), Express, Remix, SvelteKit, and plain HTML forms.
+- **Built-in Passive Telemetry + Invisible Honeypot**: Scores cursor curvature entropy, keystroke cadence, dwell time, headless/webdriver signatures, and honeypot traps in `< 1ms`.
 
 ---
 
-## Architecture
+## Install
 
-```
-invinshield/
-├── package.json                    # Root npm workspaces
-├── packages/
-│   └── invinshield/                # Publishable npm package (`npm install invinshield`)
-│       ├── src/
-│       │   ├── index.ts            # Server API: Shield, verifyRequest, expressMiddleware
-│       │   ├── client.ts           # Browser passive telemetry collector & token encoder
-│       │   ├── react.tsx           # <InvinShield /> component & useInvinShield() hook
-│       │   ├── analyzer.ts         # Sub-millisecond behavioral risk scoring engine
-│       │   ├── shield.ts           # Verification + HMAC-SHA256 session tokens
-│       │   └── token.ts            # Base64url token encoding/decoding
-│       └── tests/                  # Node built-in test suite
-└── frontend/                       # Next.js 14 App Router + API routes powered by `invinshield`
-    └── src/app/api/
-        ├── health/route.ts         # GET  /api/health
-        ├── verify/route.ts         # POST /api/verify
-        └── waitlist/
-            ├── route.ts            # POST /api/waitlist
-            └── stats/route.ts      # GET  /api/waitlist/stats
+Install directly from GitHub with npm, pnpm, yarn, or bun:
+
+```bash
+npm install github:apreezofficial/invinshield
 ```
 
 ---
 
-## Quick Start
+## Usage
+
+### 1. React / Next.js Forms (`invinshield/react`)
+
+Drop `<InvinShield />` inside any `<form>`. It silently tracks passive telemetry, injects a hidden `invinshield_token` input + invisible honeypot, and automatically refreshes the token right when the form submits.
+
+```tsx
+import { InvinShield } from 'invinshield/react';
+
+export default function ContactForm() {
+  return (
+    <form action="/api/contact" method="POST">
+      <InvinShield siteKey="invin_pk_live_xxxx" />
+
+      <input name="email" type="email" required />
+      <textarea name="message" required />
+      <button type="submit">Send Message</button>
+    </form>
+  );
+}
+```
+
+Or use `<InvinShieldForm />` for an all-in-one protected form with a fresh token passed to your handler:
+
+```tsx
+import { InvinShieldForm } from 'invinshield/react';
+
+export default function SignupForm() {
+  return (
+    <InvinShieldForm
+      onProtectedSubmit={async (e, { token }) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: formData.get('email'),
+            invinshield_token: token,
+          }),
+        });
+      }}
+    >
+      <input name="email" type="email" required />
+      <button type="submit">Join</button>
+    </InvinShieldForm>
+  );
+}
+```
+
+Or use the hook for custom fetch calls:
+
+```tsx
+'use client';
+import { useInvinShield } from 'invinshield/react';
+
+export function SubmitButton() {
+  const { getHeaders } = useInvinShield();
+
+  async function onClick() {
+    await fetch('/api/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getHeaders() },
+      body: JSON.stringify({ email: 'you@example.com' }),
+    });
+  }
+
+  return <button onClick={onClick}>Submit</button>;
+}
+```
+
+---
+
+### 2. Next.js Server Actions (`verifyFormData`)
+
+```ts
+'use server';
+import { verifyFormData } from 'invinshield';
+
+export async function submitContact(formData: FormData) {
+  const check = verifyFormData(formData);
+
+  if (!check.success) {
+    return { error: 'Bot activity detected', score: check.score, flags: check.flags };
+  }
+
+  const email = formData.get('email');
+  // Process verified human submission...
+  return { ok: true, confidence: check.human_confidence };
+}
+```
+
+---
+
+### 3. Next.js App Router / Edge / Fetch API (`verifyRequest`)
+
+Works automatically with JSON bodies, `application/x-www-form-urlencoded` HTML forms, `multipart/form-data`, and `x-invinshield-token` headers:
+
+```ts
+import { NextRequest, NextResponse } from 'next/server';
+import { verifyRequest } from 'invinshield';
+
+export async function POST(req: NextRequest) {
+  const check = await verifyRequest(req);
+
+  if (!check.success) {
+    return NextResponse.json(
+      { error: 'Automated bot activity detected', score: check.score, flags: check.flags },
+      { status: 403 }
+    );
+  }
+
+  return NextResponse.json({ ok: true, confidence: check.human_confidence });
+}
+```
+
+---
+
+### 4. Plain HTML / Vanilla JS Forms (`invinshield/client`)
+
+```html
+<form id="contact-form" action="/api/contact" method="POST" data-invinshield>
+  <input name="email" type="email" required />
+  <button type="submit">Send</button>
+</form>
+```
+
+```ts
+import { protectForms, attachToForm, fetchProtected } from 'invinshield/client';
+
+// Protect every <form data-invinshield> on the page:
+protectForms();
+
+// Or attach to a specific form:
+const cleanup = attachToForm('#contact-form', { siteKey: 'invin_pk_live_xxxx' });
+
+// Or send a protected fetch() request:
+await fetchProtected('/api/submit', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'you@example.com' }),
+});
+```
+
+---
+
+### 5. Express Middleware (`expressMiddleware`)
+
+```ts
+import express from 'express';
+import { expressMiddleware } from 'invinshield';
+
+const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.post('/api/contact', expressMiddleware(), (req, res) => {
+  res.json({ ok: true, invinshield: req.invinshield });
+});
+```
+
+---
+
+### 6. Direct Verification & HMAC Session Tokens
+
+```ts
+import { Shield } from 'invinshield';
+
+Shield.configure({ secretKey: process.env.INVINSHIELD_SECRET_KEY });
+
+const result = Shield.verify(token, { headers: req.headers });
+if (result.success) {
+  const sessionToken = Shield.issueSessionToken(clientIp, 300);
+  const sessionCheck = Shield.verifySessionToken(sessionToken, clientIp);
+}
+```
+
+---
+
+## Local Development
 
 ```bash
 npm install
-npm test        # Build & test the invinshield npm package
-npm run dev     # Run Next.js app + API on http://localhost:3000
+npm test      # Build SDK to dist/ and run unit tests
+npm run dev   # Run the demo Next.js app on http://localhost:3000
 ```
 
-## Publish the npm Package
+## License
 
-```bash
-npm login
-npm run publish:pkg
-```
-
-Once published, anyone can install it into their own project:
-
-```bash
-npm install invinshield
-```
+MIT

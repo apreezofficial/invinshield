@@ -12,7 +12,7 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "rootDir": "src",
-    "outDir": "dist/esm"
+    "outDir": "../../dist/esm"
   },
   "include": ["src/**/*"]
 }
