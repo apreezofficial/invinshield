@@ -13,11 +13,6 @@ yarn-error.log*
 .env
 .env*.local
 
-# PHP / SQLite
-/backend-core/data/*.sqlite
-/backend-core/data/*.db
-/backend-core/vendor/
-
 # OS files
 .DS_Store
 Thumbs.db
