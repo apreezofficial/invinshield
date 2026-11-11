@@ -1,10 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.decodeToken = exports.encodeToken = exports.analyzeTelemetry = exports.DEFAULT_HONEYPOT_FIELD = exports.DEFAULT_TOKEN_FIELD = exports.expressMiddleware = exports.verifyFormData = exports.verifyRequest = exports.createShield = exports.ShieldInstance = exports.Shield = void 0;
+exports.decodeToken = exports.encodeToken = exports.analyzeTelemetry = exports.DEFAULT_HONEYPOT_FIELD = exports.DEFAULT_TOKEN_FIELD = exports.expressMiddleware = exports.verifyFormData = exports.verifyRequest = exports.generateKeyPair = exports.createShield = exports.ShieldInstance = exports.Shield = void 0;
 var shield_js_1 = require("./shield.js");
 Object.defineProperty(exports, "Shield", { enumerable: true, get: function () { return shield_js_1.Shield; } });
 Object.defineProperty(exports, "ShieldInstance", { enumerable: true, get: function () { return shield_js_1.ShieldInstance; } });
 Object.defineProperty(exports, "createShield", { enumerable: true, get: function () { return shield_js_1.createShield; } });
+Object.defineProperty(exports, "generateKeyPair", { enumerable: true, get: function () { return shield_js_1.generateKeyPair; } });
 Object.defineProperty(exports, "verifyRequest", { enumerable: true, get: function () { return shield_js_1.verifyRequest; } });
 Object.defineProperty(exports, "verifyFormData", { enumerable: true, get: function () { return shield_js_1.verifyFormData; } });
 Object.defineProperty(exports, "expressMiddleware", { enumerable: true, get: function () { return shield_js_1.expressMiddleware; } });

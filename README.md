@@ -16,6 +16,14 @@ Install directly from GitHub with npm, pnpm, yarn, or bun:
 npm install github:apreezofficial/invinshield
 ```
 
+### Generate Keys (Optional)
+
+```bash
+npx invinshield keygen
+```
+
+Outputs a fresh `INVINSHIELD_SITE_KEY` (`invin_pk_live_...`) and `INVINSHIELD_SECRET_KEY` (`invin_sk_live_...`). You can also generate keys in code via `generateKeyPair()`.
+
 ---
 
 ## Usage

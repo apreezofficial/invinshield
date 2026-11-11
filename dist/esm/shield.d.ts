@@ -50,6 +50,16 @@ export declare const Shield: {
     };
 };
 export declare function createShield(config?: ShieldConfig): ShieldInstance;
+export interface KeyPair {
+    siteKey: string;
+    secretKey: string;
+    mode: 'live' | 'test';
+    createdAt: string;
+}
+/**
+ * Generate a cryptographically random InvinShield site key & secret key pair.
+ */
+export declare function generateKeyPair(mode?: 'live' | 'test'): KeyPair;
 /**
  * Verify a Web FormData object directly (Next.js Server Actions, Remix, SvelteKit, etc.).
  */

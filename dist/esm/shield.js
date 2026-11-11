@@ -136,6 +136,18 @@ export function createShield(config = {}) {
     return new ShieldInstance(config);
 }
 /**
+ * Generate a cryptographically random InvinShield site key & secret key pair.
+ */
+export function generateKeyPair(mode = 'live') {
+    const prefix = mode === 'test' ? 'test' : 'live';
+    return {
+        siteKey: `invin_pk_${prefix}_${randomBytes(12).toString('hex')}`,
+        secretKey: `invin_sk_${prefix}_${randomBytes(24).toString('hex')}`,
+        mode,
+        createdAt: new Date().toISOString(),
+    };
+}
+/**
  * Verify a Web FormData object directly (Next.js Server Actions, Remix, SvelteKit, etc.).
  */
 export function verifyFormData(formData, options = {}) {

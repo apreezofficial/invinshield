@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Shield = exports.ShieldInstance = exports.DEFAULT_HONEYPOT_FIELD = exports.DEFAULT_TOKEN_FIELD = void 0;
 exports.createShield = createShield;
+exports.generateKeyPair = generateKeyPair;
 exports.verifyFormData = verifyFormData;
 exports.verifyRequest = verifyRequest;
 exports.expressMiddleware = expressMiddleware;
@@ -142,6 +143,18 @@ exports.Shield = {
 };
 function createShield(config = {}) {
     return new ShieldInstance(config);
+}
+/**
+ * Generate a cryptographically random InvinShield site key & secret key pair.
+ */
+function generateKeyPair(mode = 'live') {
+    const prefix = mode === 'test' ? 'test' : 'live';
+    return {
+        siteKey: `invin_pk_${prefix}_${(0, node_crypto_1.randomBytes)(12).toString('hex')}`,
+        secretKey: `invin_sk_${prefix}_${(0, node_crypto_1.randomBytes)(24).toString('hex')}`,
+        mode,
+        createdAt: new Date().toISOString(),
+    };
 }
 /**
  * Verify a Web FormData object directly (Next.js Server Actions, Remix, SvelteKit, etc.).

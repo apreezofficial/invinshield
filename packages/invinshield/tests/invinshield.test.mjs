@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import {
   Shield,
   createShield,
+  generateKeyPair,
   encodeToken,
   decodeToken,
   verifyRequest,
@@ -204,4 +206,22 @@ test('CommonJS build loads cleanly via require()', () => {
   const cjs = require('../../../dist/cjs/index.js');
   const res = cjs.Shield.verify(HUMAN_TELEMETRY);
   assert.equal(res.success, true);
+});
+
+test('generateKeyPair and CLI keygen produce valid live/test keys', () => {
+  const live = generateKeyPair('live');
+  assert.ok(live.siteKey.startsWith('invin_pk_live_'));
+  assert.ok(live.secretKey.startsWith('invin_sk_live_'));
+
+  const testKeys = generateKeyPair('test');
+  assert.ok(testKeys.siteKey.startsWith('invin_pk_test_'));
+  assert.ok(testKeys.secretKey.startsWith('invin_sk_test_'));
+
+  const cliPath = new URL('../../../dist/cli.mjs', import.meta.url).pathname;
+  const out = execFileSync(process.execPath, [cliPath, 'keygen', '--json'], {
+    encoding: 'utf8',
+  });
+  const parsed = JSON.parse(out);
+  assert.ok(parsed.siteKey.startsWith('invin_pk_live_'));
+  assert.ok(parsed.secretKey.startsWith('invin_sk_live_'));
 });

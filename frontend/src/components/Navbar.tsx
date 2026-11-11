@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Shield, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { Shield, Sparkles, FlaskConical } from 'lucide-react';
 
 export default function Navbar() {
   const scrollToWaitlist = () => {
@@ -15,7 +16,7 @@ export default function Navbar() {
     <header className="sticky top-4 z-50 w-full px-4 sm:px-6 pointer-events-none">
       <div className="max-w-4xl mx-auto h-14 rounded-2xl glass-card border border-white/10 px-4 sm:px-6 flex items-center justify-between pointer-events-auto shadow-2xl backdrop-blur-xl">
         {/* Logo */}
-        <div className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500/25 to-cyan-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shadow-sm">
             <Shield className="w-4 h-4" />
           </div>
@@ -25,14 +26,17 @@ export default function Navbar() {
               Zero-Challenge
             </span>
           </div>
-        </div>
+        </Link>
 
         {/* Right side */}
         <div className="flex items-center gap-3">
-          <div className="hidden md:flex items-center gap-2 text-xs font-mono text-slate-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>0ms Friction</span>
-          </div>
+          <Link
+            href="/demo"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-emerald-400 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all"
+          >
+            <FlaskConical className="w-3.5 h-3.5" />
+            <span>Live Demo</span>
+          </Link>
 
           <button
             onClick={scrollToWaitlist}

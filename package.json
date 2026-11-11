@@ -31,6 +31,9 @@
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
   "types": "./dist/esm/index.d.ts",
+  "bin": {
+    "invinshield": "./dist/cli.mjs"
+  },
   "exports": {
     ".": {
       "types": "./dist/esm/index.d.ts",
