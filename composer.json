@@ -1,0 +1,30 @@
+{
+  "name": "apreezofficial/invinshield",
+  "description": "Zero-friction invisible bot protection for forms and web apps (PHP SDK).",
+  "type": "library",
+  "license": "MIT",
+  "keywords": [
+    "captcha",
+    "bot-protection",
+    "anti-bot",
+    "forms",
+    "honeypot",
+    "security",
+    "php",
+    "laravel"
+  ],
+  "authors": [
+    {
+      "name": "apreezofficial",
+      "email": "apreezofficial@gmail.com"
+    }
+  ],
+  "require": {
+    "php": ">=8.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "InvinShield\\": "php/src/"
+    }
+  }
+}
